@@ -81,6 +81,9 @@ Each valid case has one path and fails fast at the point of failure.
 - **A fallback for an invalid internal state signals an imprecise type: fix the type.**
 - Flow is linear composition over wrapped values, not nested branching with manual unwrapping.
 - Transformation and validation are pure; effects are isolated (**A2**).
+- **An edge is the general case at its identity.** A first, empty or absent case is normalized at
+  the boundary into the general case's identity element (the empty store, the empty sequence,
+  zero) and runs the one path; an `Option`, flag or branch for it is a defect.
 - An assertion the type system cannot verify carries a proof annotation; an unprovable forced
   success in request-handling or concurrent code is a defect.
 
@@ -202,15 +205,35 @@ client-truth (one browser).
 
 ---
 
+## A5 — Locality
+
+> **A change edits one module and an audit reads one module. A module is a function of its
+> explicit inputs to its explicit outputs, so meaning composes, and each design decision lives in
+> exactly one module.**
+
+- No global or ambient state: what a module reads arrives as a parameter, what it effects leaves
+  as a return value or a typed effect at the shell (A2).
+- A change that must touch several modules exposes a decision without its own module: give it one.
+- An audit reads a module top to bottom, inputs to outputs, without reaching into another's
+  internals.
+- **Root cause.** A defect is fixed where it originates (the type, the parse, the step); a
+  workaround downstream of the cause (a guard, special case, retry or suppression) is a defect.
+
+---
+
 ## F — Forward-Only
 
 P1 governs the in-memory value; F governs its persistence.
 
 - **Derived data** (rebuildable from source): one canonical definition, dropped and recreated on
   mismatch. No migration, version branch, shim or deprecated-but-live API.
-- **Durable data**: one canonical format, read exactly as written: no legacy read, old variant or
-  migration. A change that breaks it ships with a wipe of that data and of every secret derived
-  over it, approved at deploy.
+- **Durable data**: generations, each stamped with one format and read exactly as written. A
+  release opens a fresh generation and carries its read-only predecessor into it through one total
+  step (identity when the format is unchanged), keyed by origin so a repeat changes nothing; the
+  step from the previous format ships with the change and is deleted the release after. The next
+  release waits until the carry has drained, and removing the generation it read is the only
+  deletion of durable data. A vendor's store is copied whole while stopped. A secret derived over
+  durable data is never replaced.
 
 ---
 
@@ -218,8 +241,8 @@ P1 governs the in-memory value; F governs its persistence.
 
 > **Every module instantiates a named mathematical structure, and its laws are the module's audit
 > checklist. Code that instantiates none, holds two copies of one mechanism, or breaks a law of
-> its structure is a refactor candidate.** P and A1–A4 are instances: types as algebras,
-> lifecycles as coalgebras, effects, affine ownership, a label lattice.
+> its structure is a refactor candidate.** P and A1–A5 are instances: types as algebras,
+> lifecycles as coalgebras, effects, affine ownership, a label lattice, compositional modules.
 
 | Structure                             | In code                                      | Law to audit                                                       |
 | ------------------------------------- | -------------------------------------------- | ------------------------------------------------------------------ |
@@ -322,6 +345,6 @@ input boundaries, ownership, confidentiality, data evolution and structural laws
 ## Provenance
 
 P: Curry–Howard and binding-time analysis; A1: Rutten's coalgebras; A2: algebraic effects; A3:
-affine ownership; A4: Denning's lattice; S: Bird and de Moor's algebra of programming, lenses
-(Foster et al.; Hofmann, Pierce, Wagner), CALM (Hellerstein, Alvaro), parametricity (Wadler),
-metamorphic testing (Chen et al.).
+affine ownership; A4: Denning's lattice; A5: Parnas's information hiding, compositionality (Frege,
+Reynolds); S: Bird and de Moor's algebra of programming, lenses (Foster et al.; Hofmann, Pierce,
+Wagner), CALM (Hellerstein, Alvaro), parametricity (Wadler), metamorphic testing (Chen et al.).
