@@ -218,6 +218,9 @@ client-truth (one browser).
   internals.
 - **Root cause.** A defect is fixed where it originates (the type, the parse, the step); a
   workaround downstream of the cause (a guard, special case, retry or suppression) is a defect.
+- **Friction is a defect.** Unexpected behaviour or waste met while using the documentation,
+  skills, plugins, workflows or infrastructure is traced to its root cause, and a fix to that
+  source is proposed; a manual step that repairs a run is reported as a defect of its path.
 
 ---
 
